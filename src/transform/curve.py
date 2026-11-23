@@ -40,7 +40,7 @@ def build() -> dict[str, pd.DataFrame]:
     snap["slot"] = snap.groupby("product").cumcount() + 1          # C1, C2, ... today
     snap.insert(0, "asof", asof)
 
-    # ---- today's tradable state (same definitions as the backtest)
+    # ---- today's held-contract state (same definitions as the historical panels)
     h = held_index(pd.DatetimeIndex([asof]), cal)[0]
     held_code, far_code = cal["code"].iloc[h], cal["code"].iloc[h + 1]
     px = snap.set_index("contract")["settle_usd_bbl"]

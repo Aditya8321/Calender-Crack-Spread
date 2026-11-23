@@ -12,52 +12,31 @@ defaults:
   test:     ["2021-01-01", "2024-04-05"]
   roll_bdays_before_expiry: 5
   gal_per_bbl: 42
-
-# Starting-point strategy parameters (see docs/04_strategy_plan.md). The dashboard overrides these.
-strategy:
-  fill_lag_days: 1                  # signal at t, fill at t+1 settle
-  costs:
-    slippage_ticks_per_leg: 1
-    tick_usd_bbl: {CL: 0.01, RB: 0.0042, HO: 0.0042}
-    commission_per_contract: 2.50
-  sizing:                           # volatility targeting (docs/04_strategy_plan.md §5)
-    method: vol_target
-    target_annual_vol_usd: 1000000
-    bbl_per_unit: 3000              # 1 unit = 3 CL + 2 RB + 1 HO
-    vol_estimator: ewma             # on same-contract daily Δcrack, roll jumps excluded
-    vol_halflife_days: 20
-    max_units_per_sleeve: 50
-    signal_strength_scaling: {enabled: false, max_multiplier: 1.5}   # units × min(|z|/entry_z, 1.5)
-    vol_regime_filter: {enabled: false, short_window: 20, long_window: 250, max_ratio: 2.0}
-    resize: {frequency: weekly, min_change_pct: 25}
-    vol_stop_multiple: 3.0          # exit if loss > k × σ_daily × √days × bbl × units
-    drawdown_stop_x_monthly_vol: 2.0
-  hedge_overlay:
-    method: min_variance            # or fixed_ratio
-    beta_window_days: 250
-    max_abs_crude_beta_pct: 5
-  sleeves:
-    s1_crack_mr:  {enabled: true,  crack: "3:2:1", zscore: ewma, z_halflife_days: 60, test_lookbacks: [20, 60, 120], entry_z: 2.0, exit_z: 0.5, max_hold_days: 40, deseasonalize: true}
-    s2_carry:     {enabled: true,  spread: "CL_1_4", regime_threshold_cy: 0.0}
-    s3_forecast:  {enabled: true,  horizons: [5, 21], model: rbf, rbf_centers: 20, ridge_lambda: 1.0}
-
-# ML layer (docs/04_strategy_plan.md §3b): forecasting (ML-1) + trade filter (ML-2). No regime model.
-ml:
   weekly_release_lag_days: 5        # EIA stocks: week-ending Fri -> published Wed
-  walk_forward: {refit: yearly, window: expanding, purge_days_equal_horizon: true}
-  forecast:                         # ML-1, feeds s3_forecast
-    target: stitched_delta          # Δspread over horizon h on same-contract series
-    models: [random_walk, ridge, rbf, gbm_optional]
-    rbf: {centers_grid: [5, 10, 20, 40], width_grid: [0.5, 1.0, 2.0], ridge_grid: [0.1, 1.0, 10.0]}
-    ablation_drop: [cal_CL_1_2, cal_CL_1_4, conv_yield]   # research Q3
-  trade_filter:                     # ML-2, applied to s1/s2 entries
-    enabled: true
-    applies_to: [s1_crack_mr, s2_carry]
-    models: [logistic, random_forest_shallow]
-    max_features: 8
-    take_if_prob_at_least: 0.5      # tuned on validation 2018-2020
-    size_by_probability: false
-    s4_seasonal:  {enabled: false, entry: "02-01", exit: "04-15"}
+
+
+# Course project (proposal v2): refiner hedge. See docs/03_course_plan.md.
+course:
+  refiner: {throughput_bbl_day: 100000, crack_ratio: "3:2:1", hedge_window: ["2027-01", "2027-06"], valuation_date: "2026-11-23"}
+  split: {train: ["2007-01-01", "2020-12-31"], test: ["2021-01-01", "2024-04-05"]}   # proposal section 8
+  q1_hedge:
+    unhedged: spot_crack_321          # physical margin: NYH gasoline, NYH ULSD, WTI Cushing (EIA spot)
+    hedges: [none, naive_321, min_variance_ols, rolling_min_variance]
+    baseline_window: ["2018-01-01", "2024-04-05"]
+    rolling_window_days: 250
+    sensitivity_exclude: ["2020-04-20", "2020-04-21", "2020-04-22"]   # negative WTI settlement
+  q2_carry:
+    curve_pair: [C1, C4]              # net convenience yield y - u = r - ln(F4/F1)/(T4-T1)
+    roll: {frequency: monthly, bdays_before_cl_expiry: 5, measure: front_to_second}
+  q3_forecast:
+    target: next_month_crack_change   # month-end stitched 3:2:1 crack, Δ next month
+    features: [cal_CL_c1_c4, crack_level, month_dummies]
+    optional_features: [conv_yield_c1_c4, stk_cushing_vs_5y, stk_distillate_vs_5y]
+    models: [random_walk, linear, neural_net]
+    neural_net: {hidden_layers_grid: [[8], [16], [16, 8]], weight_decay_grid: [0.0001, 0.001, 0.01], early_stopping: true}
+    walk_forward: {refit: yearly, window: expanding}
+    metrics: [rmse, mae, directional_accuracy, diebold_mariano_vs_rw]
+
 
 eia:
   # No API key needed: https://www.eia.gov/dnav/pet/hist_xls/{id}{freq}.xls  (freq d | w)

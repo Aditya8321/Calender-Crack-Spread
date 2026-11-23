@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Revised Term Group Project Proposal</title>
+<style>
+  @page { size: A4; margin: 22mm 18mm 22mm 18mm; }
+  :root { --purple: #5b0a8f; --ink: #333; --muted: #555; --rule: #c9c9c9; --row: #f6f6f6; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Noto Serif", "Georgia", "Times New Roman", serif; color: var(--ink);
+         font-size: 10.6pt; line-height: 1.6; margin: 0; background: #fff; }
+  h1, h2, h3, th, .sans { font-family: "Helvetica Neue", Arial, sans-serif; }
+  .title { text-align: center; margin-top: 6mm; }
+  .title h1 { color: var(--purple); font-size: 20pt; margin: 0 0 6pt; }
+  .title .sub { font-style: italic; color: var(--muted); font-size: 12pt; line-height: 1.45; }
+  .title .course { font-weight: bold; margin-top: 14pt; }
+  .title .team-h { font-weight: bold; margin-top: 14pt; }
+  h2 { color: var(--purple); font-size: 14.5pt; border-bottom: 2px solid var(--purple);
+       padding-bottom: 4pt; margin: 20pt 0 10pt; page-break-after: avoid; }
+  p { text-align: justify; margin: 0 0 9pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-family: "Helvetica Neue", Arial, sans-serif;
+          font-size: 9.2pt; line-height: 1.5; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th { background: var(--purple); color: #fff; text-align: left; padding: 7pt 8pt; vertical-align: top;
+       border: 1px solid var(--purple); }
+  td { border: 1px solid var(--rule); padding: 7pt 8pt; vertical-align: top; }
+  tbody tr:nth-child(even) td { background: var(--row); }
+  .formula { background: #f4f4f7; border-left: 4px solid var(--purple); padding: 9pt 12pt; margin: 8pt 0 12pt;
+             text-align: center; font-style: italic; font-weight: bold; font-family: "Times New Roman", serif; font-size: 11.5pt; }
+  ol, ul { margin: 0 0 9pt 0; padding-left: 20pt; }
+  li { margin-bottom: 4pt; text-align: justify; }
+  ul.dots { list-style: none; padding-left: 12pt; }
+  ul.dots li::before { content: "• "; }
+  .ref p { padding-left: 24pt; text-indent: -24pt; text-align: left; margin-bottom: 7pt; }
+  .nobreak { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="title">
+  <h1>Revised Term Group Project Proposal</h1>
+  <div class="sub">Refinery Margin Hedging with Calendar and Crack Spreads:<br>A Term-Structure-Aware Hedge for a U.S. Independent Refiner</div>
+  <div class="course">FRE-GY 6921 Commodities: Markets and Derivatives</div>
+  <div>Date: November 22, 2026</div>
+  <div class="team-h">Team Members:</div>
+  <div>Aditya Shah (as22008) | Dev Salvi (ds8259) | Ajitesh Das (ad7834) | Millicent Qochiwa (mq2261)</div>
+</div>
+
+<h2>1. Mandatory Feedback Response &amp; Revision Table</h2>
+<p>This table documents the substantive critiques received from the instructor on our Initial Proposal and details how each has been addressed in this revised version.</p>
+<table>
+  <thead><tr><th style="width:13%">Feedback Source</th><th style="width:25%">Critique / Feedback Received</th><th style="width:19%">Section Revised</th><th>Description of Change</th></tr></thead>
+  <tbody>
+  <tr><td>Instructor</td><td>The task matrix uses placeholders ([Member 1], etc.) instead of actual names.</td><td>Section 10 (Updated Task Distribution Matrix)</td><td>Replaced all placeholder names with actual team members (Aditya, Dev, Ajitesh, Millicent) and finalized their specific analytical roles.</td></tr>
+  <tr><td>Instructor</td><td>Group-specific element is still marked "(we will need to discuss this)" rather than finalized.</td><td>Section 2 (Topic Chosen)</td><td>Removed the draft note. Firmly committed to the "Interactive Live Demo" as our group-specific element, where we will recompute hedge ratios dynamically.</td></tr>
+  <tr><td>Instructor</td><td>Futures data beyond contract 4 is not yet confirmed. Need to confirm access for deep term-structure analysis.</td><td>Section 6 (Data Sources &amp; Preprocessing)</td><td>Tested data access. Historical CME settlements beyond contract 4 are licensed (paid) and not freely available. We therefore use free, verified sources: daily NYMEX settlements for contracts 1–4 (CL, RB, HO) from the EIA (January 2007 – April 5, 2024, when EIA discontinued publication) and the live forward curve out to 36 months from Yahoo Finance for the valuation date. Contracts 1–4 fully cover all three research questions.</td></tr>
+  <tr><td>Instructor</td><td>In-text citations (e.g., EIA 2026, FRED 2026) do not match the n.d. reference entries in the bibliography.</td><td>Throughout Document</td><td>Fixed all APA mismatches. Updated in-text citations to match reference entries (e.g., U.S. Energy Information Administration, n.d.-a; Board of Governors, n.d.), and added the missing Working (1949) entry.</td></tr>
+  <tr><td>Rubric Requirement</td><td>Your group must have a working baseline with real, reported numbers from your own data, correctly interpreted.</td><td>Section 7 (Working Baseline &amp; Data Integration Status)</td><td>Added a new section describing the integration of our public data sources (EIA, FRED, Yahoo Finance) and the baseline metrics we will report once integration is complete: unhedged margin variance, naive 3:2:1 hedge effectiveness, preliminary OLS hedge ratios, and the implied convenience yield.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Topic Chosen &amp; Project Scope</h2>
+<p>Our research investigates whether the slope of the WTI futures curve (the calendar spread) can systematically improve how an independent U.S. refiner hedges and forecasts its refining margin (the crack spread). A refiner earns the crack spread—the differential between refined product revenues and crude costs. Simultaneously, the refiner incurs costs related to the calendar spread whenever rolling a hedge forward, as rolling in a backwardated versus contango market yields different financial outcomes. By studying crack and calendar spreads holistically for a single decision-maker, we apply course material on cost of carry and convenience yield directly to real-world corporate risk management.</p>
+<table>
+  <thead><tr><th style="width:24%">Topic Requirement</th><th>How the Topic Meets It (Finalized Scope)</th></tr></thead>
+  <tbody>
+  <tr><td>Real commodity market</td><td>Energy: NYMEX WTI crude (CL), RBOB gasoline (RB), and NY Harbor ULSD (HO) futures. The decision-maker is an independent U.S. refiner's risk manager.</td></tr>
+  <tr><td>Course toolkit (min 2 objectives)</td><td>Three models: (1) futures pricing via convenience yield, (2) minimum-variance optimal hedge ratios, and (3) regression and neural network forecasting implementations in Python.</td></tr>
+  <tr><td>Real, verifiable data</td><td>Self-collected EIA NYMEX futures settlements (contracts 1–4), EIA spot prices and weekly inventories, Yahoo Finance live futures curve, and FRED interest rates.</td></tr>
+  <tr><td>Group-specific element</td><td><b>Interactive Live Demo:</b> Our Python pipeline reloads data and recomputes hedge ratios and forecasts on the fly when the valuation date, hedge horizon, or crack ratio changes.</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Problem Statement &amp; Research Questions</h2>
+<p>We design and test a comprehensive hedge for a hypothetical independent refiner that processes 100,000 bbl/day of WTI-linked crude, outputting gasoline and ultra-low-sulfur diesel. The refiner aims to lock in its 3:2:1 margin for January to June 2027 production using NYMEX CL, RB, and HO futures. The valuation date is late November 2026. The margin per barrel of crude is defined as:</p>
+<div class="formula">C<sub>t</sub> = [ (2 × 42 × RB) + (1 × 42 × HO) − (3 × CL) ] ÷ 3</div>
+<p>Where RB is the RBOB gasoline price in $/gallon, HO is the NY Harbor ULSD price in $/gallon, and CL is the WTI crude price in $/barrel. The multiplier 42 converts gallons to barrels. We address three primary research questions:</p>
+<ol>
+  <li><b>Hedge Ratios &amp; Effectiveness:</b> By how much does a minimum-variance hedge reduce the out-of-sample variance of the refiner's margin compared to both an unhedged position and a naive 3:2:1 benchmark?</li>
+  <li><b>Calendar Spread &amp; Roll Cost:</b> What is the net convenience yield implied by the CL calendar spread (months 1 to 4 vs. the Jan–Jun 2027 strip), and what is the quantified roll gain/loss on a monthly rolling hedge under backwardation versus contango conditions?</li>
+  <li><b>Forecasting Performance:</b> Can the CL calendar spread significantly improve out-of-sample directional forecasts of the next-month crack spread when modeled via a neural network relative to a random-walk benchmark?</li>
+</ol>
+
+<h2>4. Literature Synthesis &amp; Market Context</h2>
+<p>Refiners are fundamentally margin operators; their profitability relies on the spread between raw crude inputs and refined product outputs rather than the absolute price of crude. The crack spread futures strategy allows a refiner to sell product futures and buy crude futures to synthesize a locked margin (CME Group, n.d.). The standard 3:2:1 ratio (three crude to two gasoline and one distillate) remains the industry benchmark as it mirrors a typical U.S. refinery's cracking yield (CME Group, n.d.).</p>
+<p>The core business decision entails sizing futures legs and timing contract rolls. In highly volatile energy markets (e.g., WTI fluctuations throughout 2026), a naive 3:2:1 hedge exposes refiners to substantial basis risk. Furthermore, the shape of the futures curve dictates roll costs. Foundational theories of storage (Working, 1949; Brennan, 1958) establish that backwardation reflects high convenience yields driven by tight prompt supply, which directly impacts roll yields for hedgers (Gibson &amp; Schwartz, 1990). Previous empirical studies indicate that petroleum spreads exhibit stationarity, validating mean-reversion forecasting techniques (Girma &amp; Paulson, 1999), while optimal crack spread hedge ratios are shown to require dynamic adjustment due to time-varying volatility spillovers across the energy complex (Haigh &amp; Holt, 2002). By synthesizing these frameworks, our methodology bridges theoretical convenience yield extraction with applied machine-learning forecasting.</p>
+
+<h2>5. Proposed Methodology</h2>
+<p><b>Model 1: Cost of Carry and Convenience Yield (Question 2)</b><br>For two CL contracts maturing at <i><b>T1</b></i> and <i><b>T2</b></i>, the cost-of-carry relation extracts the net convenience yield implied by the calendar spread. Let <i><b>r</b></i> be the 3-month Treasury rate:</p>
+<div class="formula">y − u = r − ln( F(t,T2) ÷ F(t,T1) ) ÷ (T2 − T1)</div>
+<p>Where <i><b>y</b></i> is the gross convenience yield, <i><b>u</b></i> is the storage cost, and <i><b>y − u</b></i> is the net convenience yield. We compute this daily to identify structural backwardation (high net yield) and contango (low/negative net yield). Roll gain/loss on the monthly hedge is quantified in $/bbl based on the front-to-second month spread evolution.</p>
+<p><b>Model 2: Minimum-Variance Hedge Ratio (Question 1)</b><br>We perform OLS regression of the historical changes in the refiner's margin against changes in the three constituent futures legs. The resulting coefficients represent the optimal hedge ratios: <i><b>h* = Σ<sub>FF</sub><sup>−1</sup> Σ<sub>FM</sub></b></i> (Ederington, 1979; Haigh &amp; Holt, 2002). Out-of-sample hedge effectiveness is measured by the standard metric: <i><b>1 − Var(hedged) / Var(unhedged)</b></i>.</p>
+<p><b>Model 3: Neural Network Forecasting (Question 3)</b><br>We predict next-month changes in the 3:2:1 crack spread utilizing the current calendar spread, crack level, and a seasonality dummy as features. We deploy a neural network (a small, regularized feed-forward architecture suited to the sample size), trained and tuned with walk-forward validation. Performance is benchmarked against standard linear regression and a random walk.</p>
+
+<h2>6. Data Sources and Preprocessing</h2>
+<p>Following feedback, we tested access to every series. All sources are public and need no paid licences.</p>
+<ul class="dots">
+  <li><b>Futures Settlements (VERIFIED):</b> CL, RB, and HO daily NYMEX settlement prices for contracts 1 through 4 from the EIA (U.S. Energy Information Administration, n.d.-a, n.d.-c), January 2007 to April 5, 2024, the date after which EIA discontinued publishing futures prices. Contracts 1–4 provide the month-1-to-4 calendar spread (Question 2) and same-month crack legs (Questions 1 and 3). Historical settlements beyond contract 4 are licensed by CME Group and are not required for our questions.</li>
+  <li><b>Live Forward Curve:</b> Individual CL, RB, and HO contracts out to 36 months from Yahoo Finance (Yahoo Finance, n.d.), giving the January–June 2027 strip as of the valuation date. Snapshots are collected daily through the live demo.</li>
+  <li><b>Spot Prices:</b> WTI Cushing, NY Harbor conventional gasoline, and NY Harbor ULSD spot prices from the EIA (U.S. Energy Information Administration, n.d.-b), daily from 2007 to November 2026, used to measure the refiner's physical margin and basis risk.</li>
+  <li><b>Inventories:</b> Weekly U.S. and Cushing crude, gasoline, and distillate stocks from the EIA (U.S. Energy Information Administration, n.d.-d), lagged to their publication date before use as forecasting features.</li>
+  <li><b>Interest Rates:</b> 3-month Treasury rate (DGS3MO) daily from FRED (Board of Governors, n.d.).</li>
+</ul>
+<p><i>Preprocessing:</i> Series are aligned on NYMEX trading days; gaps of up to three days are forward-filled and flagged. A contract calendar built from NYMEX expiry rules maps each held contract to its EIA contract position. Positions roll five business days prior to CL expiry, with all legs rolling together, and returns are computed on the same contract to avoid artificial price jumps. All products are unit-converted to $/bbl.</p>
+
+<h2>7. Working Baseline &amp; Data Integration Status</h2>
+<p>We are currently integrating our data from public sources. All required sources have been identified and accessed, and integration into a single, aligned dataset is in progress:</p>
+<ul class="dots">
+  <li><b>EIA:</b> daily NYMEX settlement prices for CL, RB, and HO contracts 1–4 (2007 to April 5, 2024), daily spot prices for WTI Cushing, NY Harbor gasoline, and NY Harbor ULSD, and weekly petroleum inventories.</li>
+  <li><b>FRED:</b> daily 3-month Treasury rate (DGS3MO).</li>
+  <li><b>Yahoo Finance:</b> the live CL, RB, and HO futures curve, including the January–June 2027 strip for the valuation date.</li>
+</ul>
+<p>Integration covers alignment of all series on NYMEX trading days, unit conversion to $/bbl, a contract calendar for expiry and roll dates, and same-contract price series that avoid artificial roll jumps. Once integration is complete, we will compute and report the working baseline: the unhedged variance of the 3:2:1 margin, naive 3:2:1 hedge effectiveness, preliminary minimum-variance (OLS) hedge ratios, and the net convenience yield implied by the CL curve at the valuation date.</p>
+
+<h2>8. Evaluation Metrics</h2>
+<p>All finalized metrics will be evaluated out-of-sample (training on 2007–2020, testing on January 2021 – April 2024, with live tracking from November 2026). The confirmed evaluation criteria are:</p>
+<ul class="dots">
+  <li><b>Hedging Effectiveness:</b> Variance reduction percentage and measured basis risk in $/bbl.</li>
+  <li><b>Pricing/Structure:</b> Net convenience yield (annualized %) and explicit roll gain/loss in $/bbl for backwardated vs. contango regimes.</li>
+  <li><b>Forecasting Rigor:</b> RMSE (Root Mean Squared Error), MAE (Mean Absolute Error), and directional accuracy (percentage of correctly predicted sign changes) of next-month crack changes, benchmarked against a naive random walk.</li>
+</ul>
+
+<h2>9. Milestone Goals: Plan to Completion</h2>
+<p>Our project management schedule maps strictly to the rubric requirements for the remaining term.</p>
+<table>
+  <thead><tr><th style="width:12%">Target Date</th><th>Milestone Goal</th><th style="width:15%">Owner(s)</th><th style="width:25%">Status / Evidence</th></tr></thead>
+  <tbody>
+  <tr><td><b>By Mon, Nov 30</b></td><td>Full models implemented (neural network and Convenience Yield) and validated; all results tables and figures produced.</td><td>Aditya, Dev, Millicent</td><td>In Progress (Public data sources accessed; data integration underway)</td></tr>
+  <tr><td><b>By Thu, Dec 3</b></td><td>Complete report draft circulated within group; code frozen except bug fixes.</td><td>Ajitesh, Millicent</td><td>Not Started</td></tr>
+  <tr><td><b>Mon, Dec 7</b></td><td>Final Report submitted; GitHub repository finalized and tagged.</td><td>All Members</td><td>Not Started</td></tr>
+  <tr><td><b>Dec 7 / Dec 14</b></td><td>Slides finalized, interactive live demo rehearsed, backup run recorded.</td><td>All Members</td><td>Not Started</td></tr>
+  </tbody>
+</table>
+
+<h2 style="page-break-before: always;">10. Updated Task Distribution Matrix</h2>
+<p>Roles have been explicitly assigned to group members, addressing previous placeholder feedback. All members commit to the GitHub repository under their own accounts.</p>
+<table>
+  <thead><tr><th style="width:15%">Team Member</th><th style="width:17%">Primary Role</th><th>Anticipated Responsibilities (Full Project)</th></tr></thead>
+  <tbody>
+  <tr><td><b>Aditya Shah</b></td><td>Data Engineer</td><td>EIA, FRED, and Yahoo Finance data pipeline, contract calendar and roll logic, data cleaning, and GitHub repository structural maintenance.</td></tr>
+  <tr><td><b>Dev Salvi</b></td><td>Term-Structure Analyst</td><td>Cost-of-carry implementation, convenience-yield tracking, roll-cost modeling in Python, and Excel fair-value workbook creation.</td></tr>
+  <tr><td><b>Ajitesh Das</b></td><td>Hedging Analyst</td><td>Minimum-variance and naive hedge calculations, hedge effectiveness tracking, and scenario analysis generation.</td></tr>
+  <tr><td><b>Millicent Qochiwa</b></td><td>Forecasting Analyst</td><td>Linear regression and neural network design, out-of-sample cross-validation, and execution of the live interactive demo notebook.</td></tr>
+  </tbody>
+</table>
+
+<h2 style="page-break-before: always;">References</h2>
+<div class="ref">
+<p>Board of Governors of the Federal Reserve System. (n.d.). <i>Market yield on U.S. Treasury securities at 3-month constant maturity, quoted on an investment basis (DGS3MO)</i> [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved November 8, 2026, from https://fred.stlouisfed.org/series/DGS3MO</p>
+<p>Brennan, M. J. (1958). The supply of storage. <i>The American Economic Review, 48</i>(1), 50–72.</p>
+<p>CME Group. (n.d.). <i>An introduction to crack spreads</i> [White paper]. https://www.cmegroup.com/articles/whitepapers/an-introduction-to-crack-spreads.html</p>
+<p>Ederington, L. H. (1979). The hedging performance of the new futures markets. <i>The Journal of Finance, 34</i>(1), 157–170.</p>
+<p>Gibson, R., &amp; Schwartz, E. S. (1990). Stochastic convenience yield and the pricing of oil contingent claims. <i>The Journal of Finance, 45</i>(3), 959–976.</p>
+<p>Girma, P. B., &amp; Paulson, A. S. (1999). Risk arbitrage opportunities in petroleum futures spreads. <i>The Journal of Futures Markets, 19</i>(8), 931–955.</p>
+<p>Haigh, M. S., &amp; Holt, M. T. (2002). Crack spread hedging: Accounting for time-varying volatility spillovers in the energy futures markets. <i>Journal of Applied Econometrics, 17</i>(3), 269–289.</p>
+<p>U.S. Energy Information Administration. (n.d.-a). <i>NYMEX futures prices</i>. Retrieved November 23, 2026, from https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm</p>
+<p>U.S. Energy Information Administration. (n.d.-b). <i>Spot prices for crude oil and petroleum products</i>. Retrieved November 23, 2026, from https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm</p>
+<p>U.S. Energy Information Administration. (n.d.-c). <i>Table definitions, sources, and explanatory notes</i>. Retrieved November 23, 2026, from https://www.eia.gov/dnav/pet/TblDefs/pet_pri_fut_tbldef2.asp</p>
+<p>U.S. Energy Information Administration. (n.d.-d). <i>Weekly petroleum status report</i>. Retrieved November 23, 2026, from https://www.eia.gov/petroleum/supply/weekly/</p>
+<p>Working, H. (1949). The theory of price of storage. <i>The American Economic Review, 39</i>(6), 1254–1262.</p>
+<p>Yahoo Finance. (n.d.). <i>NYMEX crude oil, RBOB gasoline, and NY Harbor ULSD futures prices</i> [Data set]. Retrieved November 23, 2026, from https://finance.yahoo.com/</p>
+</div>
+
+</body>
+</html>

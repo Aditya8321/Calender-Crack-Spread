@@ -98,19 +98,16 @@ Status: **downloaded 2026-11-23** (`python -m src.ingest.run_all`). All series I
 
 ## 6. Mapping data → research questions
 
-Framing: **trading house spreads desk** (see `04_strategy_plan.md`).
+Framing: **independent refiner's hedge** (Proposal v2; see `03_course_plan.md`).
 
-| Use | Required series |
+| Research question | Required series |
 |---|---|
-| Backtest P&L (all sleeves) | EIA CL/RB/HO C1–C4, 2007 → 2024-04, plus the contract calendar for same-contract returns |
-| S1 crack mean reversion | EIA RB/HO/CL C1 |
-| S2 carry / calendar spread | EIA CL C1–C4, FRED DGS3MO, EIA Cushing stocks |
-| S3 forecast (RBF) | All of the above + weekly stocks and refinery utilization |
-| Hedge overlay (research Q1) | EIA CL/RB/HO C1 daily changes |
-| Forward paper trading / demo | yfinance live curve + front month (rerun daily) |
-| Spot prices | Optional cash-and-carry module; basis context only |
+| Q1 Hedge ratios & effectiveness | EIA spot (NYH gasoline, NYH ULSD, WTI) for the physical margin; EIA CL/RB/HO C1–C2 for same-contract futures legs |
+| Q2 Convenience yield & roll cost | EIA CL C1–C4, FRED DGS3MO, contract calendar; Yahoo live curve for the Jan–Jun 2027 strip |
+| Q3 Neural-network crack forecast | Stitched 3:2:1 crack, CL C1−C4; optional EIA weekly stocks (release-lagged) |
+| Live demo | Yahoo live curve + `build_all` rerun daily |
 
-## 7. Open questions for the team
-1. Does the CME access actually give contracts 1–24 history? If yes, who owns the download (Aditya)?
-2. Start the sample in 2006 (RBOB launch) or 2007 as the proposal says? The proposal says spot data starts in 2007. Keep 2007 for consistency.
-3. Trading-day calendar: use the CME holiday calendar or the union of EIA dates? Proposed: EIA CL contract-1 dates are the master index.
+## 7. Decisions made
+1. CME history beyond contract 4 is paid, so we use EIA contracts 1–4 (the proposal is updated accordingly).
+2. The sample starts in 2007, matching the proposal.
+3. The master calendar is EIA CL_C1 dates minus NYMEX holidays.

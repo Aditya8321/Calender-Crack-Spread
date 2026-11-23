@@ -71,7 +71,7 @@ def fundamentals_panel(cfg: dict) -> pd.DataFrame:
     """Weekly stocks keyed by week-ending Friday -> shift to publication date (Wednesday,
     +5 days), then carry forward onto business days. A value is only usable from the
     day it was published."""
-    lag = pd.Timedelta(days=cfg.get("ml", {}).get("weekly_release_lag_days", 5))
+    lag = pd.Timedelta(days=cfg["defaults"].get("weekly_release_lag_days", 5))
     wk = _wide("eia_weekly")
     wk.index = wk.index + lag
     wk.index.name = "available_date"
