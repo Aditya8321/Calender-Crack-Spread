@@ -23,13 +23,23 @@ ROOT = Path(__file__).resolve().parents[2]
 REF = ROOT / "data" / "reference"
 MONTH_CODES = "FGHJKMNQUVXZ"
 
-# One-off full-day NYMEX closures (national days of mourning, Hurricane Sandy).
-SPECIAL_CLOSURES = ["2007-01-02", "2012-10-29", "2012-10-30", "2018-12-05", "2025-01-09"]
+# One-off full-day closures. (Sandy 2012-10-29/30 and 2018-12-05 still produced
+# settlements in EIA data, so they are NOT closures for our purposes.)
+SPECIAL_CLOSURES = ["2007-01-02"]
+
+
+def _new_year_observance(d: pd.Timestamp) -> pd.Timestamp | None:
+    """Sunday -> Monday; Saturday -> no holiday (exchange stays open Fri Dec 31)."""
+    if d.weekday() == 6:
+        return d + pd.Timedelta(days=1)
+    if d.weekday() == 5:
+        return None
+    return d
 
 
 class NymexHolidays(AbstractHolidayCalendar):
     rules = [
-        Holiday("NewYear", month=1, day=1, observance=nearest_workday),
+        Holiday("NewYear", month=1, day=1, observance=_new_year_observance),
         USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
         Holiday("Juneteenth", month=6, day=19, start_date="2022-01-01", observance=nearest_workday),
         Holiday("IndependenceDay", month=7, day=4, observance=nearest_workday),

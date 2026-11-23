@@ -120,19 +120,19 @@ Volatility does two separate jobs with two different measures:
 units = min( target_annual_vol_usd / (σ_daily × √252 × 3,000 bbl) , max_units )
 1 unit = 3 CL + 2 RB + 1 HO (3,000 bbl crude equivalent)
 ```
-σ_daily must exclude roll jumps. On the naive C1 series it is $1.74; on same-contract changes it is $1.64.
+σ_daily must come from the **stitched same-contract series** (`spreads_daily.d_crack_321`). Measured on the processed data (2007–2024), the full-sample daily std is **$0.94** stitched vs **$1.73** on the naive C1 crack. Roll artifacts and the Apr-2020 expiry nearly double the apparent risk.
 
-Illustration with a $1M target (EIA data, roll days removed):
+Illustration with a $1M target (stitched crack, EWMA half-life 20d):
 
 | Date | Regime | σ_daily | Units | CL / RB / HO lots |
 |---|---|---|---|---|
-| 2019-05-31 | Calm | $0.63 | 33 | 99 / 66 / 33 |
-| 2024-02-05 | Normal | $0.86 | 24 | 72 / 48 / 24 |
-| 2023-05-31 | Moderate | $1.13 | 18 | 54 / 36 / 18 |
-| 2020-03-31 | COVID | $1.36 | 15 | 45 / 30 / 15 |
-| 2022-05-31 | Diesel squeeze | $2.75 | 7 | 21 / 14 / 7 |
+| 2019-05-31 | Calm | $0.59 | 35 | 105 / 70 / 35 |
+| 2024-02-05 | Normal | $0.87 | 24 | 72 / 48 / 24 |
+| 2023-05-31 | Moderate | $1.01 | 20 | 60 / 40 / 20 |
+| 2020-03-31 | COVID | $1.68 | 12 | 36 / 24 / 12 |
+| 2022-05-31 | Diesel squeeze | $1.88 | 11 | 33 / 22 / 11 |
 
-A fixed size is too small in calm markets and too large in crises. For example, the Feb-2022 short-crack loss is −$730k at a fixed 12 units but ≈ −$425k at the vol-targeted 7 units.
+A fixed size is too small in calm markets and too large in crises. Vol targeting cuts size roughly 3× from calm to crisis.
 
 | Control | Rule (starting point; tune on validation 2018–2020) |
 |---|---|

@@ -26,6 +26,11 @@ flowchart LR
 
 > Framing: a **trading house spreads desk** (see `04_strategy_plan.md`). The pipeline now ends in a P&L backtest, not only hedge ratios.
 
+> **Built (2026-11-23):** `python -m src.build_all`. The files actually produced are listed in the README. Implementation notes:
+> - The master calendar is EIA CL_C1 dates minus NYMEX holidays. EIA repeats stale values on 11 exchange holidays in 2018–19, and those rows are dropped. EIA also skips ~15 open-exchange days (Columbus, Veterans, day after Thanksgiving); these are not filled, so the next day's Δ covers both days.
+> - EIA C1 labels follow the exchange expiry rule. One CL switch (Feb 2016) was a day early, and `stitch.eia_c1_index` detects and corrects it.
+> - QA: on EIA switch days the naive crack moves $1.50 on average vs $0.70 stitched ($0.66 on normal days). Daily std is $1.73 naive vs **$0.94 stitched**.
+
 ## Folder layout (created)
 
 ```
