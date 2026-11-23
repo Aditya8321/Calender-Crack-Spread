@@ -1,0 +1,109 @@
+# Series catalogue. The single place ingest code looks up what to download.
+# All EIA IDs below were verified on 2026-11-23 via the no-key Excel endpoint.
+# NOTE: EIA stopped publishing NYMEX futures (CL/RB/HO contracts 1-4) after 2024-04-05.
+#       Spot + weekly inventory series continue to the present.
+
+defaults:
+  start_date: "2007-01-01"
+  futures_end_date: "2024-04-05"     # last EIA futures print
+  asof_date: "2026-11-23"
+  fit:      ["2007-01-01", "2017-12-31"]
+  validate: ["2018-01-01", "2020-12-31"]
+  test:     ["2021-01-01", "2024-04-05"]
+  roll_bdays_before_expiry: 5
+  gal_per_bbl: 42
+
+# Starting-point strategy parameters (see docs/04_strategy_plan.md). The dashboard overrides these.
+strategy:
+  fill_lag_days: 1                  # signal at t, fill at t+1 settle
+  costs:
+    slippage_ticks_per_leg: 1
+    tick_usd_bbl: {CL: 0.01, RB: 0.0042, HO: 0.0042}
+    commission_per_contract: 2.50
+  sizing:                           # volatility targeting (docs/04_strategy_plan.md §5)
+    method: vol_target
+    target_annual_vol_usd: 1000000
+    bbl_per_unit: 3000              # 1 unit = 3 CL + 2 RB + 1 HO
+    vol_estimator: ewma             # on same-contract daily Δcrack, roll jumps excluded
+    vol_halflife_days: 20
+    max_units_per_sleeve: 50
+    signal_strength_scaling: {enabled: false, max_multiplier: 1.5}   # units × min(|z|/entry_z, 1.5)
+    vol_regime_filter: {enabled: false, short_window: 20, long_window: 250, max_ratio: 2.0}
+    resize: {frequency: weekly, min_change_pct: 25}
+    vol_stop_multiple: 3.0          # exit if loss > k × σ_daily × √days × bbl × units
+    drawdown_stop_x_monthly_vol: 2.0
+  hedge_overlay:
+    method: min_variance            # or fixed_ratio
+    beta_window_days: 250
+    max_abs_crude_beta_pct: 5
+  sleeves:
+    s1_crack_mr:  {enabled: true,  crack: "3:2:1", zscore: ewma, z_halflife_days: 60, test_lookbacks: [20, 60, 120], entry_z: 2.0, exit_z: 0.5, max_hold_days: 40, deseasonalize: true}
+    s2_carry:     {enabled: true,  spread: "CL_1_4", regime_threshold_cy: 0.0}
+    s3_forecast:  {enabled: true,  horizons: [5, 21], model: rbf, rbf_centers: 20, ridge_lambda: 1.0}
+
+# ML layer (docs/04_strategy_plan.md §3b): forecasting (ML-1) + trade filter (ML-2). No regime model.
+ml:
+  weekly_release_lag_days: 5        # EIA stocks: week-ending Fri -> published Wed
+  walk_forward: {refit: yearly, window: expanding, purge_days_equal_horizon: true}
+  forecast:                         # ML-1, feeds s3_forecast
+    target: stitched_delta          # Δspread over horizon h on same-contract series
+    models: [random_walk, ridge, rbf, gbm_optional]
+    rbf: {centers_grid: [5, 10, 20, 40], width_grid: [0.5, 1.0, 2.0], ridge_grid: [0.1, 1.0, 10.0]}
+    ablation_drop: [cal_CL_1_2, cal_CL_1_4, conv_yield]   # research Q3
+  trade_filter:                     # ML-2, applied to s1/s2 entries
+    enabled: true
+    applies_to: [s1_crack_mr, s2_carry]
+    models: [logistic, random_forest_shallow]
+    max_features: 8
+    take_if_prob_at_least: 0.5      # tuned on validation 2018-2020
+    size_by_probability: false
+    s4_seasonal:  {enabled: false, entry: "02-01", exit: "04-15"}
+
+eia:
+  # No API key needed: https://www.eia.gov/dnav/pet/hist_xls/{id}{freq}.xls  (freq d | w)
+  xls_url: "https://www.eia.gov/dnav/pet/hist_xls/{id}{freq}.xls"
+  futures:            # daily, NYMEX settlements, 1980s -> 2024-04-05
+    CL_C1: {id: RCLC1, freq: d, unit: usd_bbl}
+    CL_C2: {id: RCLC2, freq: d, unit: usd_bbl}
+    CL_C3: {id: RCLC3, freq: d, unit: usd_bbl}
+    CL_C4: {id: RCLC4, freq: d, unit: usd_bbl}
+    RB_C1: {id: EER_EPMRR_PE1_Y35NY_DPG, freq: d, unit: usd_gal}
+    RB_C2: {id: EER_EPMRR_PE2_Y35NY_DPG, freq: d, unit: usd_gal}
+    RB_C3: {id: EER_EPMRR_PE3_Y35NY_DPG, freq: d, unit: usd_gal}
+    RB_C4: {id: EER_EPMRR_PE4_Y35NY_DPG, freq: d, unit: usd_gal}
+    HO_C1: {id: EER_EPD2F_PE1_Y35NY_DPG, freq: d, unit: usd_gal}
+    HO_C2: {id: EER_EPD2F_PE2_Y35NY_DPG, freq: d, unit: usd_gal}
+    HO_C3: {id: EER_EPD2F_PE3_Y35NY_DPG, freq: d, unit: usd_gal}
+    HO_C4: {id: EER_EPD2F_PE4_Y35NY_DPG, freq: d, unit: usd_gal}
+  spot:               # daily, to present
+    SPOT_WTI:      {id: RWTC, freq: d, unit: usd_bbl}
+    SPOT_BRENT:    {id: RBRTE, freq: d, unit: usd_bbl}
+    SPOT_GAS_NYH:  {id: EER_EPMRU_PF4_Y35NY_DPG, freq: d, unit: usd_gal}
+    SPOT_ULSD_NYH: {id: EER_EPD2DXL0_PF4_Y35NY_DPG, freq: d, unit: usd_gal}
+  weekly:             # optional forecasting features, to present
+    STK_CRUDE_US:   {id: WCESTUS1, freq: w, unit: kbbl}
+    STK_CUSHING:    {id: W_EPC0_SAX_YCUOK_MBBL, freq: w, unit: kbbl}
+    STK_GASOLINE:   {id: WGTSTUS1, freq: w, unit: kbbl}
+    STK_DISTILLATE: {id: WDISTUS1, freq: w, unit: kbbl}
+    REFINERY_UTIL:  {id: WPULEUS3, freq: w, unit: pct}
+
+fred:
+  csv_url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}"
+  series:
+    RATE_3M:       {id: DGS3MO, unit: pct}
+    RATE_3M_TBILL: {id: DTB3, unit: pct}
+    SPOT_WTI_FRED: {id: DCOILWTICO, unit: usd_bbl}
+
+yfinance:
+  # Continuous front month (unadjusted, rolls at expiry): extends C1 past 2024-04 to today.
+  continuous:
+    CL_C1_YF: {ticker: "CL=F", unit: usd_bbl}
+    RB_C1_YF: {ticker: "RB=F", unit: usd_gal}
+    HO_C1_YF: {ticker: "HO=F", unit: usd_gal}
+  # Live individual contracts -> today's forward curve (expired contracts are NOT available).
+  contract_pattern: "{root}{month_code}{yy}.NYM"
+  month_codes: {1: F, 2: G, 3: H, 4: J, 5: K, 6: M, 7: N, 8: Q, 9: U, 10: V, 11: X, 12: Z}
+  curve:
+    CL: {months_out: 36, unit: usd_bbl}
+    RB: {months_out: 24, unit: usd_gal}
+    HO: {months_out: 24, unit: usd_gal}
