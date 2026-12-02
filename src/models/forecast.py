@@ -28,7 +28,7 @@ from sklearn.preprocessing import StandardScaler
 
 from src.transform.panels import PROCESSED
 
-RESULTS = PROCESSED / "results"
+RESULTS = PROCESSED.parents[1] / "results" / "q3"
 TARGET = "target_dcrack"
 MONTHS = [f"m{m:02d}" for m in range(2, 13)]
 
