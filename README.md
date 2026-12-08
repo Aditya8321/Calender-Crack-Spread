@@ -4,7 +4,7 @@ FRE-GY 6921 term project: a term-structure-aware hedge for a U.S. independent re
 
 ## Final group submission
 
-[Group report (PDF)](reports/final/Refinery-Margin-Hedging.pdf) · [LaTeX source](reports/final/Refinery-Margin-Hedging.tex) · [PowerPoint with speaker notes](reports/final/Refinery-Margin-Hedging.pptx) · [Fair-value workbook](reports/final/Refinery-Fair-Value.xlsx) · [Recorded dashboard walkthrough](reports/final/Dashboard-Walkthrough.mp4)
+[Group report (PDF)](reports/final/Refinery-Margin-Hedging.pdf) · [LaTeX source](reports/final/Refinery-Margin-Hedging.tex) · [18-slide PowerPoint with speaker and reader notes](reports/final/Refinery-Margin-Hedging.pptx) · [Illustrated reader notes (PDF)](reports/final/Presentation-Reader-Notes.pdf) · [Fair-value workbook](reports/final/Refinery-Fair-Value.xlsx) · [Recorded dashboard walkthrough](reports/final/Dashboard-Walkthrough.mp4)
 
 The fixed 3:2:1 portfolio reduced physical-margin variance by 40.6% over 810 test sessions. Static OLS achieved 39.9%. The November 23, 2026 production strip averaged $41.30/bbl across 18.1 million scheduled barrels. These are historical hedge results and dated futures marks.
 
